@@ -1,0 +1,23 @@
+<div class="cinta-caja shadow-sm">
+    <div>
+        <span class="me-3"><i class="bi bi-door-open-fill text-success"></i> <strong>ESTADO CAJA:</strong> 
+            {% if caja %}
+                <span class="badge bg-success">ABIERTA</span>
+            {% else %}
+                <span class="badge bg-danger">CERRADA</span>
+            {% endif %}
+        </span>
+        {% if caja %}
+        <span class="me-3">| &nbsp; <i class="bi bi-cash"></i> <strong>Fondo Inicial:</strong> ${{ "{:,.2f}".format(caja.saldo_inicial) }}</span>
+        <span>| &nbsp; <i class="bi bi-calculator-fill text-warning"></i> <strong>Saldo Teórico (Sistema):</strong> <span class="text-warning fw-bold">${{ "{:,.2f}".format(caja.saldo_teorico) }}</span></span>
+        {% endif %}
+    </div>
+    <div>
+        {% if caja %}
+        <button class="btn btn-xs btn-outline-warning text-white border-secondary py-0 px-2 me-2" style="font-size:0.7rem" onclick="abrirModalManual()"><i class="bi bi-plus-minus"></i> Mov. Manual</button>
+        <button class="btn btn-xs btn-danger py-0 px-2" style="font-size:0.7rem" onclick="abrirModalCierre()"><i class="bi bi-lock-fill"></i> Cerrar Caja</button>
+        {% else %}
+        <button class="btn btn-xs btn-success py-0 px-2" style="font-size:0.7rem" onclick="abrirModalApertura()"><i class="bi bi-unlock-fill"></i> Abrir Caja</button>
+        {% endif %}
+    </div>
+</div>

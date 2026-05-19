@@ -1,0 +1,30 @@
+<div class="modal fade" id="modalMovimientoManualCaja" data-bs-backdrop="static" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content shadow border-0">
+            <div id="cabeceraMovimientoManual" class="modal-header text-white">
+                <h5 class="modal-title fw-bold" id="tituloMovimientoManual">Registro de Movimiento</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="formMovimientoManualCaja">
+                <input type="hidden" id="tipo_movimiento_manual" name="tipo_movimiento_manual">
+                <div class="modal-body p-4">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Valor de la Transacción ($)</label>
+                        <div class="input-group input-group-lg">
+                            <span class="input-group-text bg-light fw-bold">$</span>
+                            <input type="number" step="0.01" min="0.01" class="form-control fw-bold text-dark" id="valor_manual" name="valor_manual" required>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Concepto / Descripción</label>
+                        <textarea class="form-control text-uppercase" id="descripcion_manual" name="descripcion_manual" rows="3" required></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer bg-light border-0">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn fw-bold text-white" id="btnGuardarMovimientoManual">Guardar Registro</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

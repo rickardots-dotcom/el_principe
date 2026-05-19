@@ -1,0 +1,241 @@
+<div class="modal fade" id="modalNuevoContratoEmpeno" data-bs-backdrop="static" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+        <div class="modal-content shadow border-0" style="font-size: 0.85rem;">
+            <div class="modal-header bg-dark text-white py-2">
+                <h6 class="modal-title fw-bold text-uppercase tracking-wide m-0" style="font-size: 0.85rem;">
+                    DETALLE DEL REGISTRO
+                </h6>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            
+            <form id="formNuevoContratoSistema">
+                <div class="modal-body p-3">
+                    <div class="row">
+                        
+                        <div class="col-lg-5 border-end pe-lg-3">
+                            <h6 class="text-primary fw-bold text-uppercase mb-2 pb-1 border-bottom" style="font-size: 0.8rem; tracking-wider;">Cliente y Prenda</h6>
+                            
+                            <div class="mb-2">
+                                <label class="form-label fw-bold text-secondary mb-1" style="font-size: 0.75rem;">CÉDULA / RUC</label>
+                                <input type="text" class="form-control form-control-sm" id="nuevo_cliente_cedula" name="cliente_cedula" required autocomplete="off">
+                            </div>
+
+                            <div class="mb-2">
+                                <label class="form-label fw-bold text-secondary mb-1" style="font-size: 0.75rem;">NOMBRE COMPLETO</label>
+                                <input type="text" class="form-control form-control-sm text-uppercase" id="nuevo_nombre_cliente" name="nombre_cliente" required>
+                            </div>
+
+                            <div class="row g-2 mb-2">
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold text-secondary mb-1" style="font-size: 0.75rem;">TELÉFONO</label>
+                                    <input type="text" class="form-control form-control-sm" id="nuevo_telefono_cliente" name="telefono_cliente">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold text-secondary mb-1" style="font-size: 0.75rem;">EMAIL</label>
+                                    <input type="email" class="form-control form-control-sm" id="nuevo_email_cliente" name="email_cliente">
+                                </div>
+                            </div>
+
+                            <div class="mb-2">
+                                <label class="form-label fw-bold text-secondary mb-1" style="font-size: 0.75rem;">DIRECCIÓN DE DOMICILIO</label>
+                                <input type="text" class="form-control form-control-sm text-uppercase" id="nuevo_direccion_cliente" name="direccion_cliente">
+                            </div>
+
+                            <div class="mb-2">
+                                <label class="form-label fw-bold text-secondary mb-1" style="font-size: 0.75rem;">DESCRIPCIÓN DE LA PRENDA</label>
+                                <textarea class="form-control form-control-sm text-uppercase" id="nuevo_articulo" name="articulo" rows="2" required></textarea>
+                            </div>
+
+                            <div class="row g-2 mb-2">
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold text-secondary mb-1" style="font-size: 0.75rem;">TIPO</label>
+                                    <select class="form-select form-select-sm" id="nuevo_tipo_prenda" name="tipo_prenda">
+                                        <option value="ORO" selected>ORO</option>
+                                        <option value="PLATA">PLATA</option>
+                                        <option value="ELECTRÓNICO">ELECTRÓNICO</option>
+                                        <option value="HERRAMIENTA">HERRAMIENTA</option>
+                                        <option value="OTROS">OTROS</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold text-secondary mb-1" style="font-size: 0.75rem;">PESO (gr)</label>
+                                    <input type="text" class="form-control form-control-sm text-uppercase" id="nuevo_peso" name="peso">
+                                </div>
+                            </div>
+
+                            <div class="mb-1">
+                                <label class="form-label fw-bold text-secondary mb-1" style="font-size: 0.75rem;">UBICACIÓN ACTUAL</label>
+                                <select class="form-select form-select-sm" id="nuevo_ubicacion" name="ubicacion">
+                                    <option value="LOCAL" selected>LOCAL</option>
+                                    <option value="BOVEDA">BÓVEDA DE SEGURIDAD</option>
+                                    <option value="BODEGA_A">BODEGA GENERAL A</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="col-lg-7 ps-lg-3 mt-3 mt-lg-0 d-flex flex-column justify-content-between">
+                            <div>
+                                <h6 class="text-primary fw-bold text-uppercase mb-2 pb-1 border-bottom" style="font-size: 0.8rem; tracking-wider;">Condiciones Financieras</h6>
+                                
+                                <div class="row g-2 mb-3">
+                                    <div class="col-sm-3">
+                                        <label class="form-label fw-bold text-dark mb-1" style="font-size: 0.72rem;"># CONTRATO</label>
+                                        <input type="number" class="form-control form-control-sm fw-bold bg-white text-dark border-primary" id="nuevo_num_contrato" name="num_contrato" readonly required>
+                                    </div>
+                                    <div class="col-sm-3">
+                                        <label class="form-label fw-bold text-secondary mb-1" style="font-size: 0.72rem;">FECHA EMISIÓN</label>
+                                        <input type="date" class="form-control form-control-sm" id="nuevo_fecha_emision" name="fecha_emision">
+                                    </div>
+                                    <div class="col-sm-2">
+                                        <label class="form-label fw-bold text-secondary mb-1 text-nowrap" style="font-size: 0.72rem;">PLAZO (MESES)</label>
+                                        <input type="number" class="form-control form-control-sm text-center fw-semibold" id="nuevo_plazo_meses" name="plazo_meses" value="3" min="1" required>
+                                    </div>
+                                    <div class="col-sm-2">
+                                        <label class="form-label fw-bold text-secondary mb-1" style="font-size: 0.72rem;">CAPITAL $</label>
+                                        <input type="number" step="0.01" min="0.01" class="form-control form-control-sm text-end fw-bold text-dark" id="nuevo_capital" name="monto_prestado" placeholder="0.00" required>
+                                    </div>
+                                    <div class="col-sm-2">
+                                        <label class="form-label fw-bold text-secondary mb-1" style="font-size: 0.72rem;">% INTERÉS</label>
+                                        <input type="number" step="0.1" class="form-control form-control-sm text-center fw-semibold" id="nuevo_porcentaje_interes" name="porcentaje_interes" value="10.0" required>
+                                    </div>
+                                </div>
+
+                                <div class="row g-2 mt-1">
+                                    <div class="col-6">
+                                        <div class="card border border-warning-subtle rounded-2 py-2 px-3 text-center shadow-sm" style="background-color: #fffdf9;">
+                                            <div class="text-uppercase fw-bold text-primary tracking-wide mb-1" style="font-size: 0.7rem;">
+                                                Interés Acumulado (1er Mes)
+                                            </div>
+                                            <div class="fs-4 fw-bold text-primary" id="render_interes_nuevo">$ 0.00</div>
+                                        </div>
+                                    </div>
+                                    <div class="col-6">
+                                        <div class="card border border-danger-subtle rounded-2 py-2 px-3 text-center shadow-sm" style="background-color: #fffbfb;">
+                                            <div class="text-uppercase fw-bold text-danger tracking-wide mb-1" style="font-size: 0.7rem;">
+                                                Total a Liquidar
+                                            </div>
+                                            <div class="fs-4 fw-bold text-danger" id="render_total_nuevo">$ 0.00</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="p-3 bg-light rounded-2 border mt-3" id="panel_acciones_estado_contrato">
+                                <div class="d-flex justify-content-between align-items-center mb-2.5">
+                                    <span class="fw-bold text-dark m-0" style="font-size: 0.75rem; tracking-wide: 0.5px;">
+                                        <i class="bi bi-sliders me-1.5 text-primary"></i> ACCIONES REALES DE ESTADO:
+                                    </span>
+                                    <span class="badge text-uppercase font-monospace px-2.5 py-1.5 bg-primary" id="etiqueta_estado_actual_modal" style="font-size: 0.72rem;">VIGENTE</span>
+                                </div>
+                                
+                                <div class="row g-2">
+                                    <div class="col-4">
+                                        <button type="button" class="btn btn-success btn-sm w-100 fw-bold d-flex align-items-center justify-content-center gap-2 py-2.5 text-uppercase" id="btn_marcar_resuelto" onclick="cambiarEstadoConConfirmacion('RESUELTO')" style="font-size: 0.75rem; letter-spacing: 0.5px; height: 42px;">
+                                            <i class="bi bi-cash-check fs-6"></i> LIQUIDAR
+                                        </button>
+                                    </div>
+                                    <div class="col-4">
+                                        <button type="button" class="btn btn-secondary btn-sm w-100 fw-bold d-flex align-items-center justify-content-center gap-2 py-2.5 text-uppercase" id="btn_marcar_anulado" onclick="cambiarEstadoConConfirmacion('ANULADO')" style="font-size: 0.75rem; letter-spacing: 0.5px; height: 42px;">
+                                            <i class="bi bi-x-circle fs-6"></i> ANULAR
+                                        </button>
+                                    </div>
+                                    <div class="col-4">
+                                        <button type="button" class="btn btn-outline-primary btn-sm w-100 fw-bold d-flex align-items-center justify-content-center gap-2 py-2.5 text-uppercase" id="btn_marcar_vigente" onclick="cambiarEstadoConConfirmacion('VIGENTE')" style="font-size: 0.75rem; letter-spacing: 0.5px; height: 42px;">
+                                            <i class="bi bi-arrow-counterclockwise fs-6"></i> REVERTIR
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="mt-3 p-2 bg-light rounded-2 border" style="font-size: 0.78rem;">
+                                <div class="text-muted">
+                                    <i class="bi bi-info-circle-fill text-info me-1"></i>
+                                    <strong>Nota de Operación:</strong> Al guardar el contrato, los datos del cliente se verificarán automáticamente en la base de datos de <em>El Príncipe</em>. Si el cliente es nuevo, se creará su ficha de perfil en este mismo instante.
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+                
+                <div class="modal-footer bg-light border-top py-1.5 justify-content-end gap-2">
+                    <input type="hidden" id="nuevo_estado_oculto_input" name="estado_oculto_input" value="VIGENTE">
+                    <button type="button" class="btn btn-secondary btn-sm fw-semibold text-uppercase px-3" style="font-size: 0.75rem;" data-bs-dismiss="modal">Salir</button>
+                    <button type="submit" class="btn btn-dark btn-sm fw-bold text-uppercase px-3" style="font-size: 0.75rem;">Guardar Cambios</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    const inputCedula = document.getElementById('nuevo_cliente_cedula');
+    const inputCapital = document.getElementById('nuevo_capital');
+    const inputInteres = document.getElementById('nuevo_porcentaje_interes');
+    
+    const renderInteres = document.getElementById('render_interes_nuevo');
+    const renderTotal = document.getElementById('render_total_nuevo');
+    const hiddenEstadoInput = document.getElementById('nuevo_estado_oculto_input');
+
+    if(inputCedula) {
+        inputCedula.addEventListener('change', function() {
+            const cedula = this.value.trim();
+            if(cedula.length >= 10) {
+                fetch('/buscar_cliente/' + cedula)
+                .then(res => res.json())
+                .then(data => {
+                    if(data.encontrado) {
+                        document.getElementById('nuevo_nombre_cliente').value = data.nombre;
+                        document.getElementById('nuevo_telefono_cliente').value = data.telefono || '';
+                        document.getElementById('nuevo_email_cliente').value = data.email || '';
+                        document.getElementById('nuevo_direccion_cliente').value = data.direccion || '';
+                    }
+                }).catch(err => console.log("Buscador pasivo apagado."));
+            }
+        });
+    }
+
+    function calcularValoresContratoNuevo() {
+        const capital = parseFloat(inputCapital.value) || 0;
+        const porcentaje = parseFloat(inputInteres.value) || 10;
+        
+        const interesCalculado = capital * (porcentaje / 100);
+        const totalCalculado = capital + interesCalculado;
+
+        if(renderInteres) renderInteres.textContent = `$ ${interesCalculado.toFixed(2)}`;
+        if(renderTotal) renderTotal.textContent = `$ ${totalCalculado.toFixed(2)}`;
+    }
+
+    if(inputCapital) inputCapital.addEventListener('input', calcularValoresContratoNuevo);
+    if(inputInteres) inputInteres.addEventListener('input', calcularValoresContratoNuevo);
+
+    window.cambiarEstadoConConfirmacion = function(nuevoEstado) {
+        const numContrato = document.getElementById('nuevo_num_contrato').value;
+        let mensaje = "";
+
+        if (nuevoEstado === 'RESUELTO') {
+            mensaje = `¿Confirmar liquidación del contrato #${numContrato}?\n\nEsta acción sumará el total calculado automáticamente al flujo de efectivo de la caja chica actual.`;
+        } else if (nuevoEstado === 'ANULADO') {
+            mensaje = `¿Está seguro de ANULAR el contrato #${numContrato}?\n\nEsta acción cancelará la vigencia del documento sin generar ingresos de dinero.`;
+        } else if (nuevoEstado === 'VIGENTE') {
+            mensaje = `¿Desea restaurar el contrato #${numContrato} al estado VIGENTE?\n\nEsta acción revertirá los movimientos financieros registrados previamente.`;
+        }
+
+        if (confirm(mensaje)) {
+            if(hiddenEstadoInput) hiddenEstadoInput.value = nuevoEstado;
+            
+            const lbl = document.getElementById('etiqueta_estado_actual_modal');
+            if(lbl) {
+                lbl.textContent = nuevoEstado;
+                lbl.className = "badge text-uppercase font-monospace px-2.5 py-1.5 " + 
+                                (nuevoEstado === 'VIGENTE' ? 'bg-primary' : 
+                                 nuevoEstado === 'RESUELTO' ? 'bg-success' : 
+                                 nuevoEstado === 'ANULADO' ? 'bg-secondary' : 'bg-danger');
+            }
+
+            document.getElementById('formNuevoContratoSistema').dispatchEvent(new Event('submit'));
+        }
+    };
+});
+</script>

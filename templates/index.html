@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>El Príncipe - Sistema de Gestión</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.2/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="https://cdn.datatables.net/1.13.7/css/dataTables.bootstrap5.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #f8f9fa; }
+        .barra-info-caja {
+            background-color: #111111;
+            color: #ffffff;
+            font-size: 0.9rem;
+            border-bottom: 3px solid #0d6efd;
+        }
+        .table-responsive { background: white; border-radius: 8px; padding: 15px; }
+        .subtexto-atenuado { font-size: 0.8rem; color: #6c757d !important; margin-top: 2px; display: block; }
+        .reloj-digital { font-family: monospace; font-weight: bold; color: #0dcaf0; background: #222; padding: 2px 8px; border-radius: 4px; border: 1px solid #333; }
+        .fecha-digital { font-weight: 500; color: #e3e3e3; font-size: 0.85rem; }
+        .badge-interactivo { cursor: pointer !important; transition: filter 0.15s ease; }
+        .badge-interactivo:hover { filter: brightness(1.2); }
+        .fila-contrato-interactiva td:not(.celda-acciones) { cursor: pointer; }
+        .fila-contrato-interactiva:hover td:not(.celda-acciones) { background-color: #f1f3f5 !important; }
+    </style>
+</head>
+<body>
+
+    {% include 'navbar.html' %}
+
+    <div class="barra-info-caja py-2 px-4 d-flex justify-content-between align-items-center shadow-sm">
+        <div class="d-flex align-items-center gap-3">
+            <span class="fw-bold border-end border-secondary pe-3 text-uppercase">
+                <i class="bi bi-door-open-fill text-success me-1"></i> Estado Caja: 
+                {% if caja %}
+                    <span class="badge bg-success badge-interactivo" onclick="abrirModalCierre()" title="Haga clic para realizar el Arqueo de Caja">ABIERTA</span>
+                {% else %}
+                    <span class="badge bg-danger badge-interactivo" onclick="abrirModalApertura()" title="Haga clic para realizar la Apertura de Caja">CERRADA</span>
+                {% endif %}
+            </span>
+            
+            {% if caja %}
+            <span class="fw-semibold">
+                <i class="bi bi-unlock-fill text-muted me-1"></i> Fondo Inicial: 
+                <span class="text-white fw-bold">${{ "{:,.2f}".format(caja.saldo_inicial) }}</span>
+            </span>
+            <span class="text-secondary">|</span>
+            <span class="fw-semibold">
+                <i class="bi bi-cash-coin text-warning me-1"></i> Caja Chica Actual: 
+                <span class="text-warning fw-bold">${{ "{:,.2f}".format(caja.saldo_teorico) }}</span>
+            </span>
+            {% else %}
+            <span class="fw-semibold text-muted">
+                <i class="bi bi-lock-fill me-1"></i> Caja cerrada. Utilice el menú superior o el indicador para abrir la jornada.
+            </span>
+            {% endif %}
+        </div>
+        
+        <div class="d-flex align-items-center gap-3">
+            <span class="text-secondary small"><i class="bi bi-clock me-1"></i> HORA SISTEMA:</span>
+            <div class="d-flex align-items-center gap-2">
+                <span class="fecha-digital clase-fecha-dinamica"></span>
+                <span class="reloj-digital clase-reloj-dinamico">00:00:00</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="container-fluid px-4 mt-4">
+        
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }} alert-dismissible fade show shadow-sm mb-4" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-alert="close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div class="card shadow-sm border-0 mb-5">
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0" id="tablaContratosDataTables" style="width:100%">
+                        <thead class="table-light text-secondary text-uppercase small">
+                            <tr>
+                                <th scope="col"># CONTRATO</th>
+                                <th scope="col">EMISIÓN</th>
+                                <th scope="col">CLIENTE</th>
+                                <th scope="col">PRENDA</th>
+                                <th scope="col" class="text-end">CAPITAL</th>
+                                <th scope="col" class="text-end">SOBREPRECIO</th>
+                                <th scope="col" class="text-center">TIEMPO TRANSCURRIDO</th>
+                                <th scope="col" class="text-end">TOTAL</th>
+                                <th scope="col" class="text-center">ESTADO</th>
+                                <th scope="col" class="text-center">ACCIONES</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for c in contratos %}
+                            <tr class="fila-contrato-interactiva" onclick="verContratoModoLectura(event, '{{ c.num_contrato }}')">
+                                <td class="fw-bold text-dark">#{{ c.num_contrato }}</td>
+                                <td>
+                                    <div class="text-dark">{{ c.fecha_emision.strftime('%d/%m/%Y') }}</div>
+                                    <small class="text-muted" style="font-size: 0.75rem;">{{ c.fecha_emision.strftime('%H:%M') }}</small>
+                                </td>
+                                <td>
+                                    <div class="text-dark fw-semibold">{{ c.propietario.nombre }}</div>
+                                    <span class="subtexto-atenuado"><i class="bi bi-card-text me-1"></i>{{ c.cliente_cedula }}</span>
+                                </td>
+                                <td>
+                                    <div class="fw-semibold text-dark text-truncate" style="max-width: 240px;">{{ c.articulo }}</div>
+                                    {% if c.ubicacion %}
+                                    <span class="subtexto-atenuado"><i class="bi bi-geo-alt me-1"></i>{{ c.ubicacion }}</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-end fw-semibold text-dark">${{ "{:,.2f}".format(c.monto_prestado) }}</td>
+                                <td class="text-end text-secondary">${{ "{:,.2f}".format(c.actual.sobreprecio or 0.00) }}</td>
+                                
+                                <td class="text-center fw-bold text-dark font-monospace">
+                                    {{ c.actual.get('meses_vencidos', 0) }}m {{ c.actual.get('dias_vencidos_restantes', 0) }}d
+                                </td>
+                                
+                                <td class="text-end fw-bold text-primary">${{ "{:,.2f}".format(c.actual.total) }}</td>
+                                <td class="text-center">
+                                    <span class="badge bg-{{ 'primary' if c.estado=='VIGENTE' else 'success' if c.estado=='RESUELTO' else 'secondary' if c.estado=='ANULADO' else 'danger' }} px-2 py-1.5 rounded text-uppercase">
+                                        {{ c.estado }}
+                                    </span>
+                                </td>
+                                <td class="text-center celda-acciones" onclick="event.stopPropagation();">
+                                    <div class="btn-group btn-group-sm">
+                                        <button class="btn btn-outline-primary" type="button" title="Editar Contrato" onclick="editarContratoExistente('{{ c.num_contrato }}')"><i class="bi bi-pencil-square"></i></button>
+                                        <button class="btn btn-outline-danger" type="button" title="Borrar Contrato" onclick="eliminarContratoRegistro('{{ c.num_contrato }}')"><i class="bi bi-trash3"></i></button>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% include 'modales_caja/apertura.html' %}
+    {% include 'modales_caja/cierre.html' %}
+    {% include 'modales_caja/movimiento.html' %}
+    {% include 'modales_caja/historial.html' %}
+    {% include 'modales_caja/contrato_nuevo.html' %}
+
+    <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.7/js/dataTables.bootstrap5.min.js"></script>
+
+    <script>
+        // ==============================================================================
+        // 1. RELOJ DIGITAL INTEGRADO Y REFRESH DE FECHA DEL SERVIDOR
+        // ==============================================================================
+        (function() {
+            function actualizarTiempoSistema() {
+                const elementosReloj = document.querySelectorAll('.clase-reloj-dinamico');
+                const elementosFecha = document.querySelectorAll('.clase-fecha-dinamica');
+                const ahora = new Date();
+                let hrs = ahora.getHours(), mins = ahora.getMinutes(), secs = ahora.getSeconds();
+                hrs = hrs < 10 ? '0' + hrs : hrs; mins = mins < 10 ? '0' + mins : mins; secs = secs < 10 ? '0' + secs : secs;
+                elementosReloj.forEach(el => el.textContent = `${hrs}:${mins}:${secs}`);
+                if (elementosFecha.length > 0) {
+                    const opciones = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' };
+                    let fechaTexto = ahora.toLocaleDateString('es-ES', opciones);
+                    fechaTexto = fechaTexto.charAt(0).toUpperCase() + fechaTexto.slice(1);
+                    elementosFecha.forEach(el => el.textContent = fechaTexto + " | ");
+                }
+            }
+            actualizarTiempoSistema(); setInterval(actualizarTiempoSistema, 1000);
+        })();
+
+        // ==============================================================================
+        // 2. INICIALIZADOR DE CONFIGURACIÓN CORRECTA DE DATATABLES
+        // ==============================================================================
+        $(document).ready(function() {
+            $('#tablaContratosDataTables').DataTable({
+                "language": {
+                    "lengthMenu": "Mostrar _MENU_ contratos",
+                    "zeroRecords": "Ningún contrato registrado en los folios.",
+                    "info": "Mostrando contratos del _START_ al _END_ de _TOTAL_ totales",
+                    "infoEmpty": "Mostrando 0 al 0 de 0 contratos",
+                    "infoFiltered": "(filtrado de un total de _MAX_ registros)",
+                    "search": "Buscar:",
+                    "paginate": { 
+                        "next": "Siguiente", 
+                        "previous": "Anterior" 
+                    }
+                },
+                "order": [[0, "desc"]], 
+                "pageLength": 10,
+                "lengthMenu": [[5, 10, 25, 50, -1], [5, 10, 25, 50, "Todos"]]
+            });
+
+            // ENLACE GLOBAL PARA EL BOTÓN "NUEVO CONTRATO" EN NAVBAR.HTML
+            const btnNavContrato = document.querySelector('[onclick="abrirModalNuevoContrato()"]');
+            if(!btnNavContrato){
+                // Si el navbar es estático, buscamos por texto como plan de rescate continuo
+                $("a:contains('Nuevo Contrato'), button:contains('Nuevo Contrato')").attr("onclick", "abrirModalNuevoContrato()");
+            }
+        });
+
+        // Instanciación de Modales Bootstrap
+        const modalAperturaCaja = new bootstrap.Modal(document.getElementById('modalAperturaCaja'));
+        const modalCierreCaja = new bootstrap.Modal(document.getElementById('modalCierreCaja'));
+        const modalNuevoContrato = new bootstrap.Modal(document.getElementById('modalNuevoContratoEmpeno'));
+        const modalHistorial = new bootstrap.Modal(document.getElementById('modalHistorialCaja'));
+        const modalManual = new bootstrap.Modal(document.getElementById('modalMovimientoManualCaja'));
+
+        function abrirModalApertura() { modalAperturaCaja.show(); }
+        function abrirModalCierre() { modalCierreCaja.show(); }
+
+        // Trigger para Formulario en Blanco (Contrato Nuevo Limpio)
+        function abrirModalNuevoContrato() {
+            const hoy = new Date(); const yyyy = hoy.getFullYear();
+            let mm = hoy.getMonth() + 1; let dd = hoy.getDate();
+            if (dd < 10) dd = '0' + dd; if (mm < 10) mm = '0' + mm;
+            
+            fetch('/siguiente_contrato')
+            .then(res => res.json())
+            .then(data => {
+                document.getElementById('formNuevoContratoSistema').reset();
+                conmutarEstadoFormularioContrato(true); 
+                
+                const tarjetaInteres = document.getElementById('render_interes_nuevo');
+                if (tarjetaInteres && tarjetaInteres.previousElementSibling) {
+                    tarjetaInteres.previousElementSibling.textContent = "Sobreprecio Acumulado";
+                }
+                
+                document.getElementById('nuevo_num_contrato').value = data.siguiente;
+                document.getElementById('nuevo_fecha_emision').value = `${yyyy}-${mm}-${dd}`;
+                
+                if(document.getElementById('panel_acciones_estado_contrato')) {
+                    document.getElementById('panel_acciones_estado_contrato').style.display = "none";
+                }
+
+                recalcularSobreprecioContratoNuevo();
+                modalNuevoContrato.show();
+            })
+            .catch(err => alert("Error al recuperar el número secuencial correlativo."));
+        }
+
+        function recalcularSobreprecioContratoNuevo() {
+            const fechaEmisionStr = document.getElementById('nuevo_fecha_emision').value;
+            const capital = parseFloat(document.getElementById('nuevo_capital').value) || 0;
+            const porcentaje = parseFloat(document.getElementById('nuevo_porcentaje_interes').value) || 10;
+
+            if (!fechaEmisionStr || capital <= 0) {
+                document.getElementById('render_interes_nuevo').textContent = "$ 0.00";
+                document.getElementById('render_total_nuevo').textContent = `$ ${capital.toFixed(2)}`;
+                return;
+            }
+
+            const fechaEmision = new Date(fechaEmisionStr + 'T00:00:00');
+            const fechaHoy = new Date();
+            fechaHoy.setHours(0,0,0,0);
+
+            let mesesTranscurridos = (fechaHoy.getFullYear() - fechaEmision.getFullYear()) * 12 + (fechaHoy.getMonth() - fechaEmision.getMonth());
+            
+            if (fechaHoy.getDate() >= fechaEmision.getDate()) {
+                mesesTranscurridos += 1;
+            } else {
+                if (mesesTranscurridos <= 0) {
+                    mesesTranscurridos = 1;
+                }
+            }
+
+            const sobreprecioMes = capital * (porcentaje / 100);
+            const sobreprecioAcumulado = sobreprecioMes * mesesTranscurridos;
+            const totalLiquidar = capital + sobreprecioAcumulado;
+
+            document.getElementById('render_interes_nuevo').textContent = `$ ${sobreprecioAcumulado.toFixed(2)}`;
+            document.getElementById('render_total_nuevo').textContent = `$ ${totalLiquidar.toFixed(2)}`;
+        }
+
+        document.getElementById('nuevo_fecha_emision').addEventListener('change', recalcularSobreprecioContratoNuevo);
+        document.getElementById('nuevo_capital').addEventListener('input', recalcularSobreprecioContratoNuevo);
+        document.getElementById('nuevo_porcentaje_interes').addEventListener('input', recalcularSobreprecioContratoNuevo);
+
+        // Clic en fila: Modo Lectura Estricto
+        function verContratoModoLectura(event, id) {
+            if (event.target.closest('.celda-acciones')) return;
+            fetch('/obtener_contrato/' + id)
+            .then(res => res.json())
+            .then(data => {
+                if (!data.encontrado) { alert("No se localizó el contrato solicitado."); return; }
+                cargarDatosEnFormulario(data);
+                conmutarEstadoFormularioContrato(false); 
+                modalNuevoContrato.show();
+            });
+        }
+
+        // Clic en botón Editar: Modo Edición Permitido
+        function editarContratoExistente(id) {
+            fetch('/obtener_contrato/' + id)
+            .then(res => res.json())
+            .then(data => {
+                if (!data.encontrado) { alert("No se localizó el contrato solicitado."); return; }
+                cargarDatosEnFormulario(data);
+                conmutarEstadoFormularioContrato(true); 
+                modalNuevoContrato.show();
+            });
+        }
+
+        // ==============================================================================
+        // 3. AUXILIARES DE CONTROL PARA EL MODAL DE CONTRATOS (CON MUTACIÓN DE ID)
+        // ==============================================================================
+        function conmutarEstadoFormularioContrato(permitirEdicion) {
+            const form = document.getElementById('formNuevoContratoSistema');
+            const controles = form.querySelectorAll('input, select, textarea');
+            controles.forEach(el => {
+                el.disabled = !permitirEdicion;
+            });
+
+            const btnGuardar = form.querySelector('button[type="submit"]');
+            if (btnGuardar) {
+                btnGuardar.style.setProperty('display', permitirEdicion ? 'block' : 'none', 'important');
+            }
+
+            const panelAccionesEstado = document.getElementById('panel_acciones_estado_contrato');
+            if (panelAccionesEstado) {
+                const botonesEstado = panelAccionesEstado.querySelectorAll('button');
+                botonesEstado.forEach(btn => {
+                    btn.disabled = !permitirEdicion;
+                    if(!permitirEdicion) {
+                        btn.classList.add('disabled');
+                        btn.style.pointerEvents = 'none';
+                    } else {
+                        btn.classList.remove('disabled');
+                        btn.style.pointerEvents = 'auto';
+                    }
+                });
+            }
+        }
+
+        function cargarDatosEnFormulario(data) {
+            document.getElementById('formNuevoContratoSistema').reset();
+            
+            document.getElementById('nuevo_num_contrato').value = data.num_contrato;
+            document.getElementById('nuevo_cliente_cedula').value = data.cedula;
+            document.getElementById('nuevo_nombre_cliente').value = data.nombre;
+            document.getElementById('nuevo_telefono_cliente').value = data.telefono || '';
+            document.getElementById('nuevo_email_cliente').value = data.email || '';
+            document.getElementById('nuevo_direccion_cliente').value = data.direccion || '';
+            
+            // BUSQUEDAS POR ID PARA EVITAR RUPTURAS CON EL BACKEND
+            document.getElementById('nuevo_articulo').value = data.articulo;
+            document.getElementById('nuevo_tipo_prenda').value = data.tipo_prenda;
+            document.getElementById('nuevo_peso').value = data.peso;
+            document.getElementById('nuevo_ubicacion').value = data.ubicacion;
+            
+            document.getElementById('nuevo_fecha_emision').value = data.fecha_emision;
+            document.getElementById('nuevo_plazo_meses').value = data.plazo_meses;
+            document.getElementById('nuevo_capital').value = data.monto;
+            document.getElementById('nuevo_porcentaje_interes').value = data.porcentaje_interes;
+            
+            const estadoReal = data.estado || "VIGENTE";
+            document.getElementById('nuevo_estado_oculto_input').value = estadoReal;
+            
+            if(document.getElementById('panel_acciones_estado_contrato')) {
+                document.getElementById('panel_acciones_estado_contrato').style.display = "block";
+            }
+            
+            const lbl = document.getElementById('etiqueta_estado_actual_modal');
+            if (lbl) {
+                lbl.textContent = estadoReal;
+                lbl.className = "badge text-uppercase font-monospace px-2.5 py-1.5 " + 
+                                (estadoReal === 'VIGENTE' ? 'bg-primary' : 
+                                 estadoReal === 'RESUELTO' ? 'bg-success' : 
+                                 estadoReal === 'ANULADO' ? 'bg-secondary' : 'bg-danger');
+            }
+
+            const rolUsuarioActivo = "{{ session['rol'] }}"; 
+            const btnVigente = document.getElementById('btn_marcar_vigente');
+            if (btnVigente) {
+                if (rolUsuarioActivo === 'administrador') {
+                    btnVigente.disabled = false;
+                    btnVigente.className = "btn btn-outline-primary btn-sm w-100 fw-bold py-2";
+                } else {
+                    btnVigente.disabled = true;
+                    btnVigente.className = "btn btn-outline-secondary btn-sm w-100 fw-bold py-2 text-muted opacity-50";
+                }
+            }
+            
+            const tarjetaInteres = document.getElementById('render_interes_nuevo');
+            if (tarjetaInteres && tarjetaInteres.previousElementSibling) {
+                tarjetaInteres.previousElementSibling.textContent = "Sobreprecio Acumulado";
+            }
+
+            if (data.sobreprecio_real !== undefined) {
+                const sobreprecio = parseFloat(data.sobreprecio_real) || 0;
+                const totalLiquidar = parseFloat(data.total_real) || 0;
+                document.getElementById('render_interes_nuevo').textContent = `$ ${sobreprecio.toFixed(2)}`;
+                document.getElementById('render_total_nuevo').textContent = `$ ${totalLiquidar.toFixed(2)}`;
+            } else {
+                recalcularSobreprecioContratoNuevo();
+            }
+        }
+
+        function eliminarContratoRegistro(id) { 
+            if(confirm("¿Está completamente seguro de eliminar el contrato #" + id + " de forma definitiva?")) { 
+                window.location.href = "/eliminar/" + id; 
+            } 
+        }
+
+        // ==============================================================================
+        // 4. HANDLERS ASÍNCRONOS DE RESPUESTA (API FETCH JSON)
+        // ==============================================================================
+        function abrirModalMovimientos() { 
+            const tbody = document.getElementById('cuerpoHistorialCaja');
+            if (!tbody) return;
+            tbody.innerHTML = `<tr><td colspan="3" class="text-center py-4 text-secondary"><div class="spinner-border spinner-border-sm me-1"></div>Consultando movimientos...</td></tr>`;
+            modalHistorial.show();
+            
+            fetch('/caja/movimientos_json')
+            .then(res => res.json())
+            .then(data => {
+                tbody.innerHTML = '';
+                if(!data || data.length === 0) { 
+                    tbody.innerHTML = `<tr><td colspan="3" class="text-center py-4 text-muted">Ningún movimiento registrado en la jornada actual.</td></tr>`; 
+                    return; 
+                }
+                data.forEach(mov => {
+                    let badgeClass = mov.tipo === 'INGRESO' ? 'bg-success' : 'bg-danger';
+                    tbody.innerHTML += `<tr>
+                        <td><span class="badge ${badgeClass}">${mov.tipo}</span></td>
+                        <td>${mov.concepto || mov.descripcion}</td>
+                        <td class="text-end fw-bold">$${parseFloat(mov.valor).toFixed(2)}</td>
+                    </tr>`;
+                });
+            });
+        }
+
+        function abrirModalMovimientoManualEspecifico(tipo) {
+            document.getElementById('formMovimientoManualCaja').reset();
+            document.getElementById('tipo_movimiento_manual').value = tipo;
+            modalManual.show();
+        }
+
+        document.getElementById('formAperturaCaja').addEventListener('submit', function(e) {
+            e.preventDefault(); 
+            fetch('/caja/abrir', { method: 'POST', body: new FormData(this) })
+            .then(res => res.json()).then(data => { if(data.status === 'success') window.location.reload(); else alert(data.message); });
+        });
+        
+        document.getElementById('formCierreCaja').addEventListener('submit', function(e) {
+            e.preventDefault(); 
+            fetch('/caja/cerrar', { method: 'POST', body: new FormData(this) })
+            .then(res => res.json()).then(data => { if(data.status === 'success') window.location.reload(); else alert(data.message); });
+        });
+        
+        document.getElementById('formMovimientoManualCaja').addEventListener('submit', function(e) {
+            e.preventDefault(); 
+            fetch('/caja/grid_movimiento_manual', { method: 'POST', body: new FormData(this) })
+            .then(res => res.json()).then(data => { if (data.status === 'success') window.location.reload(); })
+            .catch(o => { 
+                fetch('/caja/movimiento_manual', { method: 'POST', body: new FormData(this) }).then(r => window.location.reload()); 
+            });
+        });
+        
+        document.getElementById('formNuevoContratoSistema').addEventListener('submit', function(e) {
+            e.preventDefault(); 
+            fetch('/nuevo', { method: 'POST', body: new FormData(this) })
+            .then(res => res.json()).then(data => { if(data.status === 'success') window.location.reload(); else alert(data.message); });
+        });
+    </script>
+</body>
+</html>

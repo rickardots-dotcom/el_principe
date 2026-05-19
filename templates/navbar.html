@@ -1,0 +1,111 @@
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark px-3 py-2 border-bottom border-secondary shadow-sm" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size: 0.88rem;">
+    <div class="container-fluid">
+        <a class="navbar-brand fw-bold text-uppercase text-white me-4 d-flex align-items-center" href="{{ url_for('index') }}" style="font-size: 1.05rem; letter-spacing: 0.5px;">
+            <i class="bi bi-gem text-info me-2"></i>EL PRÍNCIPE
+        </a>
+        
+        <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#menuPrincipalNavbar" aria-controls="menuPrincipalNavbar" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="menuPrincipalNavbar">
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0 align-items-lg-center gap-1">
+                
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle text-white-50 px-2 text-uppercase d-flex align-items-center gap-1" href="#" id="menuArchivoDrop" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="bi bi-folder-fill text-warning"></i> ARCHIVO
+                    </a>
+                    <ul class="dropdown-menu shadow border-secondary py-1" aria-labelledby="menuArchivoDrop" style="font-size: 0.85rem; min-width: 210px;">
+                        <li><a class="dropdown-item py-1.5 text-dark" href="#"><i class="bi bi-people me-2 text-secondary"></i> Clientes (Maestro)</a></li>
+                        <li><a class="dropdown-item py-1.5 text-dark" href="#"><i class="bi bi-person-badge me-2 text-secondary"></i> Usuarios</a></li>
+                        <li><a class="dropdown-item py-1.5 text-dark" href="#"><i class="bi bi-arrow-left-right me-2 text-secondary"></i> Movimientos</a></li>
+                        <li><a class="dropdown-item py-1.5 text-dark" href="#"><i class="bi bi-geo-alt me-2 text-secondary"></i> Ubicación</a></li>
+                        <li><a class="dropdown-item py-1.5 text-dark" href="#"><i class="bi bi-hammer me-2 text-secondary"></i> Sacar a Remate</a></li>
+                        <li><a class="dropdown-item py-1.5 text-dark" href="#"><i class="bi bi-cart me-2 text-secondary"></i> Compra de artículos</a></li>
+                        <li><a class="dropdown-item py-1.5 text-dark" href="#"><i class="bi bi-tag me-2 text-secondary"></i> Venta de artículos</a></li>
+                        <li><a class="dropdown-item py-1.5 text-dark" href="#"><i class="bi bi-list-check me-2 text-secondary"></i> Tipo (Configuración)</a></li>
+                        
+                        <li><hr class="dropdown-divider bg-secondary"></li>
+                        
+                        {% if not caja %}
+                        <li>
+                            <a class="dropdown-item fw-semibold text-success py-1.5" href="#" onclick="abrirModalApertura()">
+                                <i class="bi bi-door-open me-2"></i>Apertura de Caja
+                            </a>
+                        </li>
+                        {% else %}
+                        <li>
+                            <a class="dropdown-item fw-semibold text-danger py-1.5" href="#" onclick="abrirModalCierre()">
+                                <i class="bi bi-door-closed me-2"></i>Cierre de Caja
+                            </a>
+                        </li>
+                        {% endif %}
+                        
+                        <li>
+                            <a class="dropdown-item py-1.5 text-dark" href="#" onclick="abrirModalMovimientoManualEspecifico('INGRESO')">
+                                <i class="bi bi-cash-coin text-success me-2"></i>Registrar Ingreso Manual
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item py-1.5 text-dark" href="#" onclick="abrirModalMovimientoManualEspecifico('EGRESO')">
+                                <i class="bi bi-box-arrow-down-left text-danger me-2"></i>Registrar Egreso Manual
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item py-1.5 text-dark" href="#" onclick="abrirModalMovimientoManualEspecifico('GASTO')">
+                                <i class="bi bi-receipt text-warning me-2"></i>Registrar Gasto de Caja
+                            </a>
+                        </li>
+                        
+                        <li>
+                            <a class="dropdown-item py-1.5 text-dark" href="#" onclick="abrirModalMovimientos()">
+                                <i class="bi bi-clock-history text-primary me-2"></i>Historial de Caja Actual
+                            </a>
+                        </li>
+                        
+                        <li><hr class="dropdown-divider bg-secondary"></li>
+                        
+                        <li><a class="dropdown-item py-1.5 text-danger fw-semibold" href="{{ url_for('logout') }}"><i class="bi bi-power me-2"></i> Salir</a></li>
+                    </ul>
+                </li>
+
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle text-white-50 px-2 text-uppercase d-flex align-items-center gap-1" href="#" id="menuInformesDrop" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="bi bi-bar-chart-line-fill text-info"></i> INFORMES
+                    </a>
+                    <ul class="dropdown-menu shadow border-secondary py-1" aria-labelledby="menuInformesDrop" style="font-size: 0.85rem; min-width: 190px;">
+                        <li><a class="dropdown-item py-1.5 text-dark" href="#"><i class="bi bi-calendar-x me-2 text-secondary"></i> Vencimientos del Mes</a></li>
+                        <li><a class="dropdown-item py-1.5 text-dark" href="#"><i class="bi bi-cash-stack me-2 text-secondary"></i> Reporte de Caja</a></li>
+                        <li><a class="dropdown-item py-1.5 text-dark" href="#"><i class="bi bi-box me-2 text-secondary"></i> Inventario Detailed</a></li>
+                        <li><a class="dropdown-item py-1.5 text-dark" href="#"><i class="bi bi-file-earmark-check me-2 text-secondary"></i> Contratos Vigentes</a></li>
+                        <li><a class="dropdown-item py-1.5 text-dark" href="#"><i class="bi bi-person-lines-fill me-2 text-secondary"></i> Listado de Clientes</a></li>
+                        <li><a class="dropdown-item py-1.5 text-dark" href="#"><i class="bi bi-graph-up-arrow me-2 text-secondary"></i> Artículos Vendidos</a></li>
+                    </ul>
+                </li>
+
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle text-white-50 px-2 text-uppercase d-flex align-items-center gap-1" href="#" id="menuUtilidadesDrop" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="bi bi-gear-fill text-secondary"></i> UTILIDADES
+                    </a>
+                    <ul class="dropdown-menu shadow border-secondary py-1" aria-labelledby="menuUtilidadesDrop" style="font-size: 0.85rem; min-width: 180px;">
+                        <li><a class="dropdown-item py-1.5 text-dark" href="#"><i class="bi bi-cloud-arrow-up me-2 text-secondary"></i> Copias de seguridad</a></li>
+                        <li><a class="dropdown-item py-1.5 text-dark" href="#"><i class="bi bi-key me-2 text-secondary"></i> Cambiar Clave</a></li>
+                        <li><a class="dropdown-item py-1.5 text-dark" href="#"><i class="bi bi-shield-lock me-2 text-secondary"></i> Permisos</a></li>
+                    </ul>
+                </li>
+            </ul>
+
+            <div class="d-flex align-items-center gap-2 ms-auto">
+                
+                <button type="button" class="btn btn-primary btn-sm fw-bold text-uppercase px-2.5 py-1.5 d-flex align-items-center gap-1 shadow-sm" onclick="abrirModalNuevoContrato()" style="font-size: 0.78rem; border-radius: 4px;">
+                    <i class="bi bi-file-earmark-plus-fill"></i> NUEVO CONTRATO
+                </button>
+
+                <div class="d-flex align-items-center justify-content-center bg-secondary text-white fw-bold rounded-circle ms-1" style="width: 28px; height: 28px; font-size: 0.78rem;" title="Usuario: {{ session.get('username') }}">
+                    {{ session.get('username', 'N')[0] }}
+                </div>
+            </div>
+            
+        </div>
+    </div>
+</nav>
